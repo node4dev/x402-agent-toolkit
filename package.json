@@ -1,0 +1,66 @@
+{
+  "name": "@node4all/x402-agent-toolkit",
+  "version": "0.1.0",
+  "description": "MCP server that gives AI agents wallet tools for x402 payment flows on Base (Sepolia testnet + mainnet).",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "bin": {
+    "x402-agent-toolkit": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "prepublishOnly": "npm run build",
+    "dev": "tsx src/index.ts",
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.1",
+    "ethers": "^6.16.0",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/node4dev/x402-agent-toolkit.git"
+  },
+  "homepage": "https://github.com/node4dev/x402-agent-toolkit#readme",
+  "bugs": {
+    "url": "https://github.com/node4dev/x402-agent-toolkit/issues"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "x402",
+    "ai-agents",
+    "crypto",
+    "base",
+    "usdc",
+    "claude",
+    "wallet",
+    "payment",
+    "blockchain"
+  ],
+  "license": "MIT"
+}
