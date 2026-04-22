@@ -19,12 +19,13 @@ function getPrivateKey(): Hex {
   if (!raw) {
     throw new Error('PRIVATE_KEY environment variable is required.');
   }
-  if (!raw.startsWith('0x') || raw.length !== 66) {
+  const normalized = (raw.startsWith('0x') ? raw : `0x${raw}`) as Hex;
+  if (!/^0x[0-9a-fA-F]{64}$/.test(normalized)) {
     throw new Error(
-      'PRIVATE_KEY is invalid. Expected a 0x-prefixed 64-character hex string.',
+      'PRIVATE_KEY is invalid. Expected a 64-character hex string (with or without 0x prefix).',
     );
   }
-  return raw as Hex;
+  return normalized;
 }
 
 /**
