@@ -4,16 +4,6 @@ MCP server that gives AI agents a wallet for the [x402](https://x402.org) paymen
 
 Connect it to **Claude Desktop** and the agent can autonomously sign off-chain payment authorizations for any x402 v2 endpoint — no hardcoded payment logic. The Coinbase CDP facilitator handles on-chain settlement and gas on the agent's behalf.
 
-## What's new in v0.1.1
-
-Full rewrite targeting **x402 v2** (EIP-3009 `transferWithAuthorization` + Coinbase CDP facilitator). Breaking change:
-
-- New tool surface: **2 tools** (`x402_request`, `wallet_balance`) instead of 3.
-- Dropped `send_token` — the facilitator broadcasts on-chain, the agent only signs a message.
-- Dropped `MAX_ETH_PER_TX` — the agent never pays gas, so there's nothing to cap.
-- Renamed `MAX_USDC_PER_TX` → **`MAX_USDC_PER_REQUEST`** (different semantics: enforced by filtering the 402's `accepts[]` before signing).
-- `x402_request` now handles the full v2 payment loop internally — the agent makes one call, not four.
-
 ## Tools
 
 | Tool | Purpose |
@@ -134,8 +124,8 @@ Either works. Remember to escape backslashes in any Windows path inside JSON: `"
 ## Development
 
 ```bash
-git clone https://github.com/MadeCode/x402.git
-cd x402/x402-agent-toolkit
+git clone https://github.com/node4dev/x402-agent-toolkit.git
+cd x402-agent-toolkit
 npm install
 npm run build
 ```
@@ -186,7 +176,7 @@ For local testing on Windows, point `node` at the built file directly — this s
 - [`/llms.txt`](https://node4all.com/llms.txt) — agent-friendly service description
 - [x402 fundamentals blog post](https://node4all.com/blog/x402-fundamentals)
 - [x402 protocol](https://x402.org) — spec
-- [GitHub](https://github.com/MadeCode/x402)
+- [GitHub](https://github.com/node4dev/x402-agent-toolkit)
 
 ## License
 
