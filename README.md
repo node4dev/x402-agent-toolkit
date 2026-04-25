@@ -2,26 +2,27 @@
 
 MCP server that gives AI agents a wallet for the [x402](https://x402.org) payment protocol on Base.
 
-Connect it to **Claude Desktop** and the agent can autonomously sign off-chain payment authorizations for any x402 v2 endpoint — no hardcoded payment logic. The Coinbase CDP facilitator handles on-chain settlement and gas on the agent's behalf.
+Connect it to **Claude Desktop** and the agent can autonomously sign off-chain payment authorizations for any x402 v2 endpoint — no hardcoded payment logic. An x402 facilitator handles on-chain settlement and gas on the agent's behalf.
 
 ## Tools
 
 | Tool | Purpose |
 |------|---------|
-| `x402_request` | HTTP client that auto-handles x402 v2 payment challenges. On 402, signs an EIP-3009 authorization and retries. Returns the final response + decoded settlement receipt. |
+| `x402_request` | HTTP client that auto-handles x402 v2 payment challenges. On 402, signs an EIP-3009 authorization and retries. Returns the final response (binary content like PDFs is base64-encoded with `body_format: "base64"`) + decoded settlement receipt. Supports `multipart_form` for file uploads. |
+| `x402_quote` | Probe an x402 v2 endpoint and return its price quote without paying — useful for budget-aware planning before calling `x402_request`. |
 | `wallet_balance` | Check ETH + USDC balances on Base Sepolia or Base Mainnet. Use it to confirm the agent has enough USDC before calling a paid endpoint. |
 
 ## Quick start
 
 ### 1. Prepare a dedicated wallet
 
-Generate a fresh key — never reuse a personal wallet:
+Generate a fresh key — or reuse an existing wallet:
 
 ```bash
 node -e "console.log('0x' + require('node:crypto').randomBytes(32).toString('hex'))"
 ```
 
-Fund it for testnet:
+Fund it for testnet or mainnet. For Testnet you can use a Faucet to get some funds, for mainnet you'll need to purchase or deposit tokens.
 - **USDC (+ sometimes ETH)**: [Circle faucet](https://faucet.circle.com/) — drips Base Sepolia USDC
 - **ETH (optional)**: [Alchemy faucet](https://www.alchemy.com/faucets/base-sepolia) — only needed if you want to sign things outside the x402 flow; the facilitator pays gas for actual payments
 
@@ -47,7 +48,7 @@ Edit `claude_desktop_config.json`:
 }
 ```
 
-Restart Claude Desktop — the two tools will appear.
+Restart Claude Desktop — the three tools will appear.
 
 > **Windows note:** if Claude Desktop fails to start the server, replace `"command": "npx"` with `"command": "npx.cmd"`. Claude Desktop spawns subprocesses without shell resolution, and Windows needs the `.cmd` extension. See [Windows setup](#windows-setup) for a direct-`node` alternative.
 
@@ -62,13 +63,12 @@ Claude will:
 2. Call `x402_request` with the URL and `network: "base-sepolia"`.
 
 Inside step 2 the tool:
-1. Follows the 301 to `/v1/coinbase/x402-test`.
-2. Gets `402 Payment Required` with a base64-encoded `PAYMENT-REQUIRED` header.
-3. Checks the asked amount against `MAX_USDC_PER_REQUEST`.
-4. Signs an EIP-3009 `transferWithAuthorization` with the agent wallet.
-5. Retries with a base64-encoded `PAYMENT-SIGNATURE` header.
-6. The Coinbase CDP facilitator verifies + settles on-chain.
-7. Returns the 200 response, a decoded `PAYMENT-RESPONSE` receipt (settled tx hash), and the endpoint body.
+1. Gets `402 Payment Required` with a base64-encoded `PAYMENT-REQUIRED` header.
+2. Checks the asked amount against `MAX_USDC_PER_REQUEST`.
+3. Signs an EIP-3009 `transferWithAuthorization` with the agent wallet.
+4. Retries with a base64-encoded `PAYMENT-SIGNATURE` header.
+5. The x402 facilitator verifies + settles on-chain.
+6. Returns the 200 response, a decoded `PAYMENT-RESPONSE` receipt (settled tx hash), and the endpoint body.
 
 All from one tool call.
 
@@ -88,15 +88,15 @@ A hallucinating or jailbroken agent can still attempt to call any URL it's told 
 | `base-sepolia` | `eip155:84532` | `0x036CbD53842c5426634e7929541eC2318f3dCF7e` |
 | `base-mainnet` | `eip155:8453` | `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` |
 
-The tool maps the `network` argument to the right viem chain + USDC contract automatically. For Solana support, wait for a future release — it'll arrive the same way Coinbase's `accepts[]` adds Solana server-side.
+The tool maps the `network` argument to the right viem chain + USDC contract automatically. Solana support will arrive when servers advertise SVM payment options in their `accepts[]`.
 
 ## Security
 
 - Private key stays on your machine — read from env vars, never transmitted.
-- Use a **dedicated** agent wallet. Never your personal wallet.
+- Use a **dedicated** agent wallet.
 - On **mainnet**, always set `MAX_USDC_PER_REQUEST`.
 - Keep the wallet balance small. Top it up as needed.
-- The facilitator (Coinbase CDP) is the only third party that ever sees the signed authorization.
+- The x402 facilitator is the only third party that ever sees the signed authorization.
 
 ## Windows setup
 
@@ -124,8 +124,8 @@ Either works. Remember to escape backslashes in any Windows path inside JSON: `"
 ## Development
 
 ```bash
-git clone https://github.com/node4dev/x402-agent-toolkit.git
-cd x402-agent-toolkit
+git clone https://github.com/MadeCode/x402.git
+cd x402/x402-agent-toolkit
 npm install
 npm run build
 ```
@@ -176,7 +176,7 @@ For local testing on Windows, point `node` at the built file directly — this s
 - [`/llms.txt`](https://node4all.com/llms.txt) — agent-friendly service description
 - [x402 fundamentals blog post](https://node4all.com/blog/x402-fundamentals)
 - [x402 protocol](https://x402.org) — spec
-- [GitHub](https://github.com/node4dev/x402-agent-toolkit)
+- [GitHub](https://github.com/MadeCode/x402)
 
 ## License
 

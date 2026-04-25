@@ -1,6 +1,6 @@
 {
   "name": "@node4all/x402-agent-toolkit",
-  "version": "0.1.1",
+  "version": "0.1.4",
   "description": "MCP server that gives AI agents wallet tools for x402 payment flows on Base (Sepolia testnet + mainnet).",
   "type": "module",
   "main": "./dist/index.js",
